@@ -4,7 +4,6 @@ void main() => runApp(
       MaterialApp(
         home: Home(),
         debugShowCheckedModeBanner: false,
-        
       ),
     );
 
@@ -14,17 +13,11 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
-  GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final TextEditingController _weightController = TextEditingController();
+  final TextEditingController _heightController = TextEditingController();
 
-  TextEditingController _weightController = TextEditingController();
-  TextEditingController _heightController = TextEditingController();
-  String _result;
-
-  @override
-  void initState() {
-    super.initState();
-    resetFields();
-  }
+  String _result = 'Informe seus dados';
 
   void resetFields() {
     _weightController.text = '';
@@ -32,51 +25,6 @@ class _HomeState extends State<Home> {
     setState(() {
       _result = 'Informe seus dados';
     });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-        appBar: buildAppBar(),
-        backgroundColor: Colors.white,
-        body: SingleChildScrollView(
-            padding: EdgeInsets.all(20.0), child: buildForm()));
-  }
-
-  AppBar buildAppBar() {
-    return AppBar(
-      title: Text('Calculadora de IMC'),
-      backgroundColor: Colors.blue,
-      actions: <Widget>[
-        IconButton(
-          icon: Icon(Icons.refresh),
-          onPressed: () {
-            resetFields();
-          },
-        )
-      ],
-    );
-  }
-
-  Form buildForm() {
-    return Form(
-      key: _formKey,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          buildTextFormField(
-              label: "Peso (kg)",
-              error: "Insira seu peso!",
-              controller: _weightController),
-          buildTextFormField(
-              label: "Altura (cm)",
-              error: "Insira uma altura!",
-              controller: _heightController),
-          buildTextResult(),
-          buildCalculateButton(),
-        ],
-      ),
-    );
   }
 
   void calculateImc() {
@@ -97,27 +45,76 @@ class _HomeState extends State<Home> {
       else if (imc < 40.0)
         _result += "Obesidade Grau II";
       else
-        _result += "Obesidade Grau IIII";
+        _result += "Obesidade Grau III";
     });
   }
 
-  Widget buildCalculateButton() {
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: 36.0),
-      child: RaisedButton(
-        onPressed: () {
-          if (_formKey.currentState.validate()) {
-            calculateImc();
-          }
-        },
-        child: Text('CALCULAR', style: TextStyle(color: Colors.white)),
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: buildAppBar(),
+      backgroundColor: Colors.white,
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20.0),
+        child: buildForm(),
       ),
     );
   }
 
-  Widget buildTextResult() {
+  AppBar buildAppBar() {
+    return AppBar(
+      title: const Text('Calculadora de IMC'),
+      backgroundColor: Colors.blue,
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.refresh),
+          onPressed: resetFields,
+        )
+      ],
+    );
+  }
+
+  Form buildForm() {
+    return Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          buildTextFormField(
+            label: "Peso (kg)",
+            error: "Insira seu peso!",
+            controller: _weightController,
+          ),
+          buildTextFormField(
+            label: "Altura (cm)",
+            error: "Insira uma altura!",
+            controller: _heightController,
+          ),
+          buildTextResult(),
+          buildCalculateButton(),
+        ],
+      ),
+    );
+  }
+
+  Padding buildCalculateButton() {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 36.0),
+      padding: const EdgeInsets.symmetric(vertical: 36.0),
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(backgroundColor: Colors.blue),
+        onPressed: () {
+          if (_formKey.currentState!.validate()) {
+            calculateImc();
+          }
+        },
+        child: const Text('CALCULAR', style: TextStyle(color: Colors.white)),
+      ),
+    );
+  }
+
+  Padding buildTextResult() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 36.0),
       child: Text(
         _result,
         textAlign: TextAlign.center,
@@ -125,14 +122,17 @@ class _HomeState extends State<Home> {
     );
   }
 
-  Widget buildTextFormField(
-      {TextEditingController controller, String error, String label}) {
+  TextFormField buildTextFormField({
+    required TextEditingController controller,
+    required String error,
+    required String label,
+  }) {
     return TextFormField(
       keyboardType: TextInputType.number,
       decoration: InputDecoration(labelText: label),
       controller: controller,
       validator: (text) {
-        return text.isEmpty ? error : null;
+        return (text == null || text.isEmpty) ? error : null;
       },
     );
   }
